@@ -1,0 +1,183 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
+import { UserRole } from '@/types';
+import { uploadToImgbb } from '@/lib/imgbb';
+import { UserPlus, Mail, Lock, User, Image as ImageIcon, Upload, Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import Swal from 'sweetalert2';
+
+export default function RegisterPage() {
+  const { register } = useAuth();
+  const router = useRouter();
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [photo, setPhoto] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<UserRole>('Customer');
+  const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadToImgbb(file);
+      setPhoto(url);
+      toast.success('Photo uploaded to imgbb!');
+    } catch (err: any) {
+      toast.error(err.message || 'Image upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Password Validation: uppercase, lowercase, length >= 6
+    if (!/[A-Z]/.test(password)) {
+      toast.error('Password must include at least one uppercase letter');
+      return;
+    }
+    if (!/[a-z]/.test(password)) {
+      toast.error('Password must include at least one lowercase letter');
+      return;
+    }
+    if (password.length < 6) {
+      toast.error('Password must be at least 6 characters long');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const user = await register({ name, email, photo, password, role });
+      await Swal.fire({
+        icon: 'success',
+        title: 'Account Created!',
+        text: `Welcome to EquipGrid, ${user.name}!`,
+        timer: 1800,
+        showConfirmButton: false,
+      });
+      router.push('/');
+    } catch (err: any) {
+      toast.error(err.message || 'Registration failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto flex min-h-[80vh] max-w-md items-center px-4 py-12">
+      <div className="w-full rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm space-y-6">
+        <div className="text-center space-y-1.5">
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            Create Your Account
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Join EquipGrid to rent equipment or list your fleet
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-1.5">Full Name</label>
+            <div className="relative">
+              <User className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Alex Morgan"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1.5">Email Address</label>
+            <div className="relative">
+              <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="alex@company.com"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1.5">Account Type</label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as UserRole)}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+            >
+              <option value="Customer">Customer (Rent Equipment)</option>
+              <option value="Owner">Owner (List &amp; Rent Out Equipment)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1.5">
+              Profile Photo (Direct URL or imgbb Upload)
+            </label>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <ImageIcon className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="url"
+                  value={photo}
+                  onChange={(e) => setPhoto(e.target.value)}
+                  placeholder="https://example.com/avatar.jpg"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent pl-10 pr-3 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+              <label className="btn-secondary px-3 py-2.5 text-xs shrink-0 cursor-pointer">
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                Upload
+                <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1.5">Password</label>
+            <div className="relative">
+              <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Min 6 chars, 1 uppercase, 1 lowercase"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+            Create Account
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-slate-600 dark:text-slate-400">
+          Already have an account?{' '}
+          <Link href="/login" className="font-semibold text-amber-600 hover:underline">
+            Login here
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
