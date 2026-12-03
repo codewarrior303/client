@@ -1,3 +1,6 @@
+/**
+ * Uploads an image file to imgbb and returns its hosted display URL.
+ */
 export async function uploadToImgbb(file: File): Promise<string> {
   const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
   if (!apiKey) {
