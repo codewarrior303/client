@@ -121,6 +121,7 @@ function AllEquipmentContent() {
           {/* Category */}
           <div className="md:col-span-3 relative">
             <select
+              aria-label="Filter by category"
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value);
