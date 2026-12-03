@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { User, UserRole } from '@/types';
 import { apiFetch, getToken, setToken } from '@/lib/api';
+import { authClient } from '@/lib/authClient';
 
 interface AuthContextValue {
   user: User | null;
@@ -15,7 +16,7 @@ interface AuthContextValue {
     password: string;
     role?: UserRole;
   }) => Promise<User>;
-  googleLogin: (payload: { name: string; email: string; photo?: string }) => Promise<User>;
+  googleLogin: (redirectTo?: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
@@ -23,21 +24,40 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function mapBetterAuthUser(ba: any): User {
+  return {
+    _id: ba.id,
+    name: ba.name || 'User',
+    email: ba.email,
+    photo: ba.photo || ba.image || '',
+    role: (ba.role as UserRole) || 'Customer',
+    phone: ba.phone || '',
+    address: ba.address || '',
+    provider: ba.provider || 'credentials',
+    createdAt: ba.createdAt ? String(ba.createdAt) : new Date().toISOString(),
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
+  const { data: baSession, isPending: baLoading } = authClient.useSession();
+
   const refreshUser = useCallback(async () => {
     const token = getToken();
-    if (!token) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
-
     try {
-      const res = await apiFetch<{ success: boolean; user: User }>('/auth/me');
-      setUser(res.user);
+      if (token) {
+        const res = await apiFetch<{ success: boolean; user: User }>('/auth/me');
+        setUser(res.user);
+        return;
+      }
+      const sessionRes = await authClient.getSession();
+      if (sessionRes?.data?.user) {
+        setUser(mapBetterAuthUser(sessionRes.data.user));
+      } else {
+        setUser(null);
+      }
     } catch {
       setToken(null);
       setUser(null);
@@ -47,17 +67,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshUser();
-  }, [refreshUser]);
+    if (baLoading) return;
+
+    if (baSession?.user) {
+      setUser(mapBetterAuthUser(baSession.user));
+      setLoading(false);
+    } else {
+      refreshUser();
+    }
+  }, [baSession, baLoading, refreshUser]);
 
   const login = async (email: string, password: string): Promise<User> => {
-    const res = await apiFetch<{ success: boolean; token: string; user: User }>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
+    // Sign in via Better Auth (sets httpOnly session cookie)
+    const { data, error } = await authClient.signIn.email({
+      email,
+      password,
     });
-    setToken(res.token);
-    setUser(res.user);
-    return res.user;
+
+    if (error || !data?.user) {
+      // Fallback to legacy JWT login if user was seeded/created with bcryptjs
+      const res = await apiFetch<{ success: boolean; token: string; user: User }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setToken(res.token);
+      setUser(res.user);
+      return res.user;
+    }
+
+    const mapped = mapBetterAuthUser(data.user);
+    setUser(mapped);
+    return mapped;
   };
 
   const register = async (payload: {
@@ -67,34 +107,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string;
     role?: UserRole;
   }): Promise<User> => {
-    const res = await apiFetch<{ success: boolean; token: string; user: User }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    setToken(res.token);
-    setUser(res.user);
-    return res.user;
+    const safeRole: UserRole = payload.role === 'Owner' ? 'Owner' : 'Customer';
+
+    const { data, error } = await authClient.signUp.email({
+      name: payload.name,
+      email: payload.email,
+      password: payload.password,
+      image: payload.photo || undefined,
+      role: safeRole,
+      photo: payload.photo || '',
+    } as any);
+
+    if (error || !data?.user) {
+      throw new Error(error?.message || 'Registration failed');
+    }
+
+    const mapped = mapBetterAuthUser(data.user);
+    setUser(mapped);
+    return mapped;
   };
 
-  const googleLogin = async (payload: {
-    name: string;
-    email: string;
-    photo?: string;
-  }): Promise<User> => {
-    const res = await apiFetch<{ success: boolean; token: string; user: User }>('/auth/google', {
-      method: 'POST',
-      body: JSON.stringify(payload),
+  const googleLogin = async (redirectTo = '/'): Promise<void> => {
+    const callbackURL =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${redirectTo}`
+        : redirectTo;
+
+    const { error } = await authClient.signIn.social({
+      provider: 'google',
+      callbackURL,
     });
-    setToken(res.token);
-    setUser(res.user);
-    return res.user;
+
+    if (error) {
+      throw new Error(error.message || 'Google login failed');
+    }
   };
 
   const logout = async () => {
     try {
+      await authClient.signOut();
+    } catch {
+      // non-fatal
+    }
+    try {
       await apiFetch('/auth/logout', { method: 'POST' });
     } catch {
-      // Ignore network errors on logout
+      // non-fatal
     } finally {
       setToken(null);
       setUser(null);
