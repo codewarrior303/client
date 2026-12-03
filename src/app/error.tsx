@@ -27,7 +27,7 @@ export default function ErrorPage({
         {error.message || 'An unexpected error occurred while loading this page.'}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <button onClick={reset} className="btn-primary">
+        <button type="button" aria-label="Retry loading page" onClick={reset} className="btn-primary">
           <RefreshCw className="h-4 w-4" />
           Try Again
         </button>
