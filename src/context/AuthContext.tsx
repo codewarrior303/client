@@ -24,6 +24,9 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+/**
+ * Maps a Better Auth session user into the client User interface.
+ */
 function mapBetterAuthUser(ba: any): User {
   return {
     _id: ba.id,
