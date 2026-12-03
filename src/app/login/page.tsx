@@ -4,7 +4,7 @@ import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { LogIn, Mail, Lock, Loader2 } from 'lucide-react';
+import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 
@@ -16,6 +16,7 @@ function LoginForm() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,41 +40,11 @@ function LoginForm() {
   };
 
   const handleGoogleSignIn = async () => {
-    const { value: formValues } = await Swal.fire({
-      title: 'Continue with Google',
-      html: `
-        <p style="font-size:13px;color:#64748b;margin-bottom:12px;">Enter your Google account details to sign in (defaults to Customer role).</p>
-        <input id="swal-g-name" class="swal2-input" placeholder="Full Name" value="Google User">
-        <input id="swal-g-email" class="swal2-input" placeholder="Email Address" type="email">
-      `,
-      focusConfirm: false,
-      showCancelButton: true,
-      confirmButtonText: 'Sign in with Google',
-      confirmButtonColor: '#d97706',
-      preConfirm: () => {
-        const name = (document.getElementById('swal-g-name') as HTMLInputElement).value.trim();
-        const emailVal = (document.getElementById('swal-g-email') as HTMLInputElement).value.trim();
-        if (!emailVal || !emailVal.includes('@')) {
-          Swal.showValidationMessage('Please enter a valid Google email address');
-          return false;
-        }
-        return { name: name || 'Google User', email: emailVal };
-      },
-    });
-
-    if (!formValues) return;
-
     setSubmitting(true);
     try {
-      const user = await googleLogin({
-        name: formValues.name,
-        email: formValues.email,
-      });
-      toast.success(`Signed in with Google as ${user.name}`);
-      router.push(redirect);
+      await googleLogin(redirect);
     } catch (err: any) {
       toast.error(err.message || 'Google login failed');
-    } finally {
       setSubmitting(false);
     }
   };
@@ -82,12 +53,8 @@ function LoginForm() {
     <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
       <div className="w-full rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm space-y-6">
         <div className="text-center space-y-1.5">
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Sign in to EquipGrid
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Access your rentals, favorites, and equipment dashboard
-          </p>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Sign in to EquipGrid</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Access your rentals, favorites, and equipment dashboard</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -111,13 +78,21 @@ function LoginForm() {
             <div className="relative">
               <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent pl-10 pr-4 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent pl-10 pr-10 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-600 transition-colors"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 
@@ -132,6 +107,8 @@ function LoginForm() {
           <span className="mx-3 text-xs uppercase text-slate-400">or</span>
           <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
         </div>
+
+
 
         <button
           type="button"

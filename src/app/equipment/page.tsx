@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, RotateCcw, ChevronDown } from 'lucide-react';
 import { Equipment } from '@/types';
 import { apiFetch } from '@/lib/api';
 import EquipmentCard from '@/components/EquipmentCard';
@@ -119,14 +119,14 @@ function AllEquipmentContent() {
           </div>
 
           {/* Category */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-3 relative">
             <select
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+              className="w-full appearance-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3.5 pr-10 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
             >
               {CATEGORY_OPTIONS.map((c) => (
                 <option key={c} value={c}>
@@ -134,39 +134,42 @@ function AllEquipmentContent() {
                 </option>
               ))}
             </select>
+            <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
           </div>
 
           {/* Rental Type */}
-          <div className="md:col-span-2">
+          <div className="md:col-span-2 relative">
             <select
               value={rentalType}
               onChange={(e) => {
                 setRentalType(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+              className="w-full appearance-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3.5 pr-10 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
             >
               <option value="All">All Types</option>
               <option value="Daily">Daily</option>
               <option value="Weekly">Weekly</option>
               <option value="Monthly">Monthly</option>
             </select>
+            <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
           </div>
 
           {/* Sort */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-3 relative">
             <select
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
+              className="w-full appearance-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3.5 pr-10 py-2.5 text-sm focus:border-amber-500 focus:outline-none"
             >
               <option value="recent">Sort: Recently Added</option>
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
             </select>
+            <ChevronDown className="h-4 w-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
@@ -203,18 +206,21 @@ function AllEquipmentContent() {
             />
           </div>
 
-          <select
-            value={availability}
-            onChange={(e) => {
-              setAvailability(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none"
-          >
-            <option value="all">Availability: All</option>
-            <option value="available">Available Only</option>
-            <option value="unavailable">Unavailable</option>
-          </select>
+          <div className="relative">
+            <select
+              value={availability}
+              onChange={(e) => {
+                setAvailability(e.target.value);
+                setPage(1);
+              }}
+              className="appearance-none rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3 pr-9 py-1.5 text-sm focus:border-amber-500 focus:outline-none"
+            >
+              <option value="all">Availability: All</option>
+              <option value="available">Available Only</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+            <ChevronDown className="h-3.5 w-3.5 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+          </div>
 
           <button onClick={handleReset} className="btn-secondary py-1.5 px-3 text-xs ml-auto">
             <RotateCcw className="h-3.5 w-3.5" />
