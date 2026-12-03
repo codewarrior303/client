@@ -106,6 +106,8 @@ function CustomerRentalsContent() {
         {totalPages > 1 && (
           <div className="flex items-center justify-end gap-2">
             <button
+              type="button"
+              aria-label="Previous page"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
               className="btn-secondary py-1.5 px-3 text-xs"
