@@ -10,6 +10,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.28",
+    "better-auth": "^1.7.28",
     "framer-motion": "^12.0.0",
     "lucide-react": "^0.511.0",
     "next": "^16.0.0",
