@@ -31,7 +31,8 @@ export default function EquipmentCard({ equipment }: EquipmentCardProps) {
       <div className="relative h-56 w-full overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
         <img
           src={equipment.image}
-          alt={equipment.name}
+          alt={equipment.name || 'Equipment listing'}
+          loading="lazy"
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
         />
         
