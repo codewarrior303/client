@@ -33,3 +33,7 @@ Copy `.env.example` to `.env.local` and configure:
 - `npm run dev` — Start development server
 - `npm run build` — Build production bundle
 - `npm start` — Start production server
+
+## Demo Admin Credentials
+- **Email:** `admin@equipgrid.com`
+- **Password:** `Admin@1234`
