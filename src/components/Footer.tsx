@@ -23,16 +23,16 @@ export default function Footer() {
               The premier marketplace for professional-grade equipment rentals. We connect verified owners with contractors and creators to get the job done.
             </p>
             <div className="flex items-center gap-4">
-              <a href="#" className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 hover:text-amber-600 transition-colors">
+              <a href="#" aria-label="EquipGrid on X" className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 hover:text-amber-600 transition-colors">
                 {/* X Logo */}
-                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
-              <a href="#" className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 hover:text-amber-600 transition-colors">
+              <a href="#" aria-label="EquipGrid on LinkedIn" className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 hover:text-amber-600 transition-colors">
                 <Linkedin className="h-4 w-4" />
               </a>
-              <a href="#" className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 hover:text-amber-600 transition-colors">
+              <a href="#" aria-label="EquipGrid on GitHub" className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 hover:text-amber-600 transition-colors">
                 <Github className="h-4 w-4" />
               </a>
             </div>
