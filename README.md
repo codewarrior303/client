@@ -1,7 +1,7 @@
 # EquipGrid — Equipment Rental Platform (Client)
 
-**Live Site URL:** `https://your-client-deployment-url.com`  
-**Server Repository:** `https://github.com/your-username/equipgrid-server`
+**Live Site URL:** `https://equipgrid-client.vercel.app`  
+**Server Repository:** `https://github.com/codewarrior303/server`
 
 ## Purpose
 EquipGrid is a responsive Next.js App Router frontend for renting and listing professional equipment across construction, photography, transportation, agriculture, electronics, and events.
