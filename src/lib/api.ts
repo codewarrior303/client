@@ -3,6 +3,9 @@ const API_URL =
     ? '/api'
     : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
+/**
+ * Retrieves the fallback JWT access token from localStorage on the client.
+ */
 export function getToken(): string | null {
   if (typeof window === 'undefined') return null;
   return localStorage.getItem('equipgrid_token');
